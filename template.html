@@ -1,0 +1,29 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Satın alma • Karar eşiği</title>
+<style>
+body{background:#f1f5f2;color:#112e36;font:18px/1.5 system-ui;margin:6vh auto;width:min(92%,820px)}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.08;letter-spacing:-.04em}
+article{border-radius:22px;background:white;padding:5%;box-shadow:0 8px 35px #1231}
+small,b{color:#006c62;font-weight:700}input{width:100%;accent-color:#006c62;margin:25px 0}
+section{display:grid;grid-template-columns:1fr 1fr;gap:10px}div{padding:15px;background:#e2f5ee;border-radius:12px}div.warn{background:#ffebda}
+strong{display:block;font-size:32px}button{background:#123e48;color:white;border:none;border-radius:20px;padding:10px 16px;cursor:pointer;margin:4px}
+</style>
+<small>MODEL_NAME · DOĞRULAMA KÜMESİ</small><h1>Kaç satın almayı yakalıyoruz?</h1>
+<p>Model skoru eşiğe eşit veya daha yüksekse oturumu satın alma olarak işaretle.</p>
+<article><label for="slider">Karar eşiği <b id="cut"></b></label>
+<input type="range" min="1" max="99" id="slider">
+<section id="matrix"></section><p id="stats" aria-live="polite"></p>
+<button onclick="show(BEST_INDEX)">En yüksek F1</button><button onclick="show(49)">Varsayılan 0,50</button></article>
+<p>İki düğmeyi sırayla dene. Daha fazla alıcı bulmak için kaç ek yanlış alarm üretiyoruz? Nihai test sonuçları README dosyasında ayrı tutulur.</p>
+<script>
+const grid=GRID_DATA, el=id=>document.getElementById(id), fmt=n=>n.toFixed(2).replace('.',',')
+function show(i){
+ const r=grid[i]
+ el('slider').value=i+1
+ el('cut').textContent=fmt(r.threshold)
+ el('matrix').innerHTML=['Yakalanan alıcı','Kaçan alıcı','Yanlış alarm','Doğru negatif'].map((s,k)=>'<div class="'+([1,2].includes(k)?'warn':'')+'">'+s+'<strong>'+[r.tp,r.fn,r.fp,r.tn][k]+'</strong></div>').join('')
+ el('stats').textContent='Kesinlik %'+fmt(100*r.precision)+' · Duyarlılık %'+fmt(100*r.recall)+' · F1 '+r.f1.toFixed(3).replace('.',',')
+}
+el('slider').oninput=e=>show(Number(e.target.value)-1)
+show(BEST_INDEX)
+</script></html>
